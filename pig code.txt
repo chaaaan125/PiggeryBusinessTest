@@ -1,0 +1,236 @@
+// ============================================================
+// PIGGERY BUSINESS TRACKER - Google Apps Script Backend
+// ============================================================
+
+const SPREADSHEET_ID = '1Z13BaMnvu4LZjJvHdkTQOgRDCNwJz38-DCvFrTvZxfo';
+
+// ── User credentials ─────────────────────────────────────────
+// Change passwords to whatever you want!
+const USERS = {
+  'chanlabechan@gmail.com':  { password: 'pigadmin2026',  role: 'admin'  },
+  'labechanlabe@gmail.com':  { password: 'kisskobi',   role: 'viewer' },
+  'tayaborland95@gmail.com': { password: 'kisskobi',    role: 'viewer' },
+};
+
+const ADMIN_EMAIL   = 'chanlabechan@gmail.com';
+const ORLAND_VIEWER = 'tayaborland95@gmail.com';
+
+// ── Login ─────────────────────────────────────────────────────
+function loginUser(email, password) {
+  const key  = email.toLowerCase().trim();
+  const user = USERS[key];
+  if (!user)                      return { success: false, message: 'Email not recognized.' };
+  if (user.password !== password) return { success: false, message: 'Incorrect password.' };
+
+  const token         = generateToken(key);
+  const isAdmin       = key === ADMIN_EMAIL;
+  const isOrland      = key === ORLAND_VIEWER;
+  const allowedOwners = isOrland ? ['Orland'] : ['Orland', 'Christian'];
+
+  return {
+    success:      true,
+    token,
+    email:        key,
+    isAdmin,
+    allowedOwners,
+    defaultOwner: 'Orland',
+  };
+}
+
+// ── Token store ──────────────────────────────────────────────
+function generateToken(email) {
+  const token = Utilities.getUuid();
+  PropertiesService.getScriptProperties().setProperty(
+    'TOKEN_' + token,
+    JSON.stringify({ email: email.toLowerCase(), expires: Date.now() + 8 * 60 * 60 * 1000 })
+  );
+  return token;
+}
+
+function resolveToken(token) {
+  if (!token) throw new Error('NO_TOKEN');
+  const raw = PropertiesService.getScriptProperties().getProperty('TOKEN_' + token);
+  if (!raw) throw new Error('Session expired — please log in again.');
+  const data = JSON.parse(raw);
+  if (Date.now() > data.expires) {
+    PropertiesService.getScriptProperties().deleteProperty('TOKEN_' + token);
+    throw new Error('Session expired — please log in again.');
+  }
+  return data.email.toLowerCase();
+}
+
+function checkAuth(token) {
+  const email = resolveToken(token);
+  if (!USERS[email]) throw new Error('UNAUTHORIZED');
+  return email;
+}
+
+function checkAdmin(token) {
+  const email = resolveToken(token);
+  if (email !== ADMIN_EMAIL) throw new Error('Only Christian can perform this action.');
+  return email;
+}
+
+// ── Serve the web app ────────────────────────────────────────
+// Deploy as: Execute as Me, Who has access: Anyone
+// (No Google login required anymore — we handle auth ourselves)
+function doGet(e) {
+  return HtmlService.createTemplateFromFile('Index')
+    .evaluate()
+    .setTitle('🐷 Piggery Business 2026')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function include(filename) {
+  return HtmlService.createHtmlOutputFromFile(filename).getContent();
+}
+
+// ── Dashboard data ───────────────────────────────────────────
+function getDashboardData(token, ownerSheet) {
+  checkAuth(token);
+  const ss    = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(ownerSheet);
+  if (!sheet) return { error: 'Sheet "' + ownerSheet + '" not found.' };
+
+  const data    = sheet.getDataRange().getValues();
+  const entries = [];
+  let grandTotal = 0;
+
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+    if (!row[0] && !row[3] && !row[4] && !row[5]) continue;
+
+    const col_E = String(row[4] || '').toLowerCase();
+    if (col_E.includes('grand total') || col_E.includes('grand')) {
+      grandTotal = parseFloat(row[5]) || 0;
+      continue;
+    }
+
+    if (row[0]) {
+      entries.push({
+        name:           String(row[0]).trim(),
+        objective:      String(row[1] || '').trim(),
+        proteinContent: String(row[2] || '').trim(),
+        price:          parseFloat(row[3]) || 0,
+        deliveryFee:    parseFloat(row[4]) || 0,
+        total:          parseFloat(row[5]) || 0
+      });
+    }
+  }
+
+  const piglet     = entries.find(e => e.name === 'Piglet') || {};
+  const feedStages = entries.filter(e => ['Pre-Starter','Starter','Grower','Finisher'].includes(e.name));
+  const supplies   = entries.filter(e => ['Vitamins','Deworming'].includes(e.name));
+
+  const capitalSpent = (piglet.total || 0)
+    + feedStages.reduce((s, e) => s + (e.total || 0), 0)
+    + supplies.reduce((s, e)   => s + (e.total || 0), 0);
+
+  return {
+    sheetName:  ownerSheet,
+    piglet,
+    feedStages,
+    supplies,
+    capitalSpent,
+    grandTotal: grandTotal > 0 ? grandTotal : capitalSpent,
+    allEntries: entries
+  };
+}
+
+// ── Get all income for an owner ──────────────────────────────
+function getIncomeData(token, ownerSheet) {
+  checkAuth(token);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName('Income_' + ownerSheet);
+  if (!sheet) {
+    sheet = ss.insertSheet('Income_' + ownerSheet);
+    sheet.appendRow(['Date', 'Description', 'Amount', 'Notes']);
+    return { entries: [], total: 0 };
+  }
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return { entries: [], total: 0 };
+
+  const entries = data.slice(1)
+    .filter(r => r[0] || r[1])
+    .map(r => ({
+      date:        r[0] ? Utilities.formatDate(new Date(r[0]), Session.getScriptTimeZone(), 'yyyy-MM-dd') : '',
+      description: String(r[1] || ''),
+      amount:      parseFloat(r[2]) || 0,
+      notes:       String(r[3] || '')
+    }));
+
+  return { entries, total: entries.reduce((s, e) => s + e.amount, 0) };
+}
+
+// ── Add income entry (ADMIN only) ────────────────────────────
+function addIncomeEntry(token, ownerSheet, description, amount, notes) {
+  checkAdmin(token);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName('Income_' + ownerSheet);
+  if (!sheet) {
+    sheet = ss.insertSheet('Income_' + ownerSheet);
+    sheet.appendRow(['Date', 'Description', 'Amount', 'Notes']);
+  }
+  const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  sheet.appendRow([today, String(description), parseFloat(amount), String(notes || '')]);
+  return { success: true };
+}
+
+// ── Monthly progress ─────────────────────────────────────────
+function getMonthlyProgress(token, ownerName) {
+  checkAuth(token);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName('Progress');
+  if (!sheet) {
+    sheet = ss.insertSheet('Progress');
+    sheet.appendRow(['Date', 'Owner', 'Month', 'Notes', 'ImageURL', 'Weight_kg']);
+    return [];
+  }
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return [];
+
+  return data.slice(1)
+    .filter(r => String(r[1]).trim() === ownerName && r[0])
+    .map(r => ({
+      date:     r[0] ? Utilities.formatDate(new Date(r[0]), Session.getScriptTimeZone(), 'MMM dd, yyyy') : '',
+      owner:    String(r[1] || ''),
+      month:    String(r[2] || ''),
+      notes:    String(r[3] || ''),
+      imageUrl: String(r[4] || ''),
+      weight:   String(r[5] || '')
+    }));
+}
+
+// ── Add progress entry (ADMIN only) ─────────────────────────
+function addProgressEntry(token, ownerName, month, notes, imageUrl, weight) {
+  checkAdmin(token);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName('Progress');
+  if (!sheet) {
+    sheet = ss.insertSheet('Progress');
+    sheet.appendRow(['Date', 'Owner', 'Month', 'Notes', 'ImageURL', 'Weight_kg']);
+  }
+  const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  sheet.appendRow([today, ownerName, month, notes, imageUrl || '', weight || '']);
+  return { success: true };
+}
+
+// ── Upload image to Drive (ADMIN only) ───────────────────────
+function uploadProgressImage(token, base64Data, fileName, ownerName) {
+  checkAdmin(token);
+
+  const base64Clean = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
+  const decoded     = Utilities.base64Decode(base64Clean);
+  const mime        = base64Data.startsWith('data:image/png') ? 'image/png'
+                    : base64Data.startsWith('data:image/gif') ? 'image/gif'
+                    : 'image/jpeg';
+
+  const blob    = Utilities.newBlob(decoded, mime, fileName);
+  const folders = DriveApp.getFoldersByName('PiggeryProgress');
+  const folder  = folders.hasNext() ? folders.next() : DriveApp.createFolder('PiggeryProgress');
+  const file    = folder.createFile(blob);
+
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w800';
+}

@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>🐷 Piggery Business 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#fafaf5; --sidebar:#f5f4e8; --surface:#ffffff; --surface2:#f0eed8;
+      --border:#e0ddb8; --accent:#DFD899; --accent-text:#8a7e2a; --accent2:#c9c37a;
+      --green:#6b8f4e; --red:#c0392b; --blue:#5b7fa6;
+      --text:#2c2a1a; --muted:#8a865a; --pig:#b5a84a;
+      --sidebar-w:240px;
+      --bottom-nav-h:64px;
+      --topbar-h:56px;
+      --radius:14px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+    html,body{height:100%;overflow-x:hidden;}
+    body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;}
+
+    /* ═══════════════════════════════════════════
+       LOADING SCREEN
+    ═══════════════════════════════════════════ */
+    #loading-screen{
+      position:fixed;inset:0;background:var(--bg);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      z-index:9999;gap:18px;transition:opacity 0.4s;
+    }
+    .pig-bounce{font-size:60px;animation:pigbounce 0.9s infinite;}
+    @keyframes pigbounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.05)}}
+    .loader-bar{width:160px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+    .loader-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--pig));
+      animation:loadbar 2s ease-out forwards;border-radius:2px;}
+    @keyframes loadbar{to{width:100%;}}
+    .loading-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:20px;color:var(--accent-text);}
+    .loading-sub{font-size:12px;color:var(--muted);}
+
+    /* ═══════════════════════════════════════════
+       LOGIN SCREEN
+    ═══════════════════════════════════════════ */
+    #login-screen{
+      position:fixed;inset:0;background:var(--bg);
+      display:none;flex-direction:column;align-items:center;justify-content:center;
+      z-index:9998;padding:24px;
+    }
+    .login-box{
+      width:100%;max-width:360px;
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:20px;padding:32px 28px;
+      box-shadow:0 8px 40px rgba(44,42,26,0.10);
+    }
+    .login-logo{text-align:center;margin-bottom:20px;}
+    .login-pig{font-size:52px;display:block;margin-bottom:6px;}
+    .login-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:22px;color:var(--accent-text);margin-bottom:2px;}
+    .login-sub{font-size:12px;color:var(--muted);}
+    .login-field{margin-bottom:14px;}
+    .login-label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;
+      letter-spacing:1px;color:var(--muted);margin-bottom:6px;}
+    .login-input{
+      width:100%;padding:13px 14px;border-radius:10px;
+      border:1.5px solid var(--border);background:var(--surface2);
+      font-family:'Nunito',sans-serif;font-size:15px;color:var(--text);
+      outline:none;transition:border-color 0.2s;box-sizing:border-box;
+    }
+    .login-input:focus{border-color:var(--accent2);}
+    .login-btn{
+      width:100%;padding:14px;border-radius:10px;border:none;
+      background:var(--accent);color:#2c2a1a;
+      font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;
+      cursor:pointer;transition:background 0.2s;margin-top:4px;
+    }
+    .login-btn:active{background:var(--accent2);}
+    .login-btn:disabled{opacity:0.5;cursor:not-allowed;}
+    .login-error{
+      min-height:18px;font-size:12px;color:var(--red);
+      text-align:center;margin-top:10px;font-weight:600;
+    }
+    .login-hint{
+      text-align:center;font-size:11px;color:var(--muted);
+      margin-top:18px;line-height:1.6;
+    }
+
+    /* ═══════════════════════════════════════════
+       DESKTOP SIDEBAR (hidden on mobile)
+    ═══════════════════════════════════════════ */
+    #sidebar{
+      width:var(--sidebar-w);min-height:100vh;background:var(--sidebar);
+      border-right:1px solid var(--border);display:flex;flex-direction:column;
+      position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform 0.3s;
+    }
+    .sidebar-logo{padding:22px 18px 16px;border-bottom:1px solid var(--border);}
+    .sidebar-logo-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:18px;color:var(--accent-text);
+      display:flex;align-items:center;gap:8px;}
+    .sidebar-logo-sub{font-size:10px;color:var(--muted);margin-top:3px;padding-left:30px;}
+    .sidebar-owner{padding:12px 12px 10px;border-bottom:1px solid var(--border);}
+    .sidebar-owner-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+      color:var(--muted);margin-bottom:7px;padding-left:3px;}
+    .owner-pills-sidebar{display:flex;gap:5px;}
+    .owner-pill-sidebar{flex:1;padding:8px 0;border-radius:8px;border:1px solid var(--border);
+      background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;
+      font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;text-align:center;}
+    .owner-pill-sidebar.active{background:var(--accent);color:#2c2a1a;border-color:var(--accent);}
+    .sidebar-nav{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:3px;}
+    .sidebar-nav-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+      color:var(--muted);padding:12px 10px 6px;}
+    .sidebar-nav-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:9px;
+      border:none;background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;
+      font-size:14px;font-weight:600;cursor:pointer;transition:all 0.18s;text-align:left;width:100%;}
+    .sidebar-nav-item:hover{background:var(--surface);color:var(--text);}
+    .sidebar-nav-item.active{background:rgba(223,216,153,0.45);color:var(--accent-text);font-weight:700;}
+    .snav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0;}
+    .sidebar-user{padding:12px;border-top:1px solid var(--border);}
+    .user-chip{display:flex;align-items:center;gap:8px;background:var(--surface);
+      border:1px solid var(--border);border-radius:10px;padding:9px 11px;}
+    .user-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;font-weight:700;color:#2c2a1a;flex-shrink:0;}
+    .user-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .user-role{font-size:10px;color:var(--muted);margin-top:1px;}
+
+    /* ═══════════════════════════════════════════
+       MAIN CONTENT (desktop)
+    ═══════════════════════════════════════════ */
+    #main-content{
+      margin-left:var(--sidebar-w);flex:1;min-height:100vh;
+      display:flex;flex-direction:column;width:calc(100% - var(--sidebar-w));
+      overflow-x:hidden;
+    }
+    .main-topbar{
+      height:var(--topbar-h);padding:0 32px;
+      display:flex;align-items:center;justify-content:space-between;
+      border-bottom:1px solid var(--border);background:var(--sidebar);
+      position:sticky;top:0;z-index:100;width:100%;
+    }
+    .topbar-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:20px;color:var(--text);line-height:1.2;}
+    .topbar-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+    .main-body{padding:28px 32px;width:100%;box-sizing:border-box;}
+
+    /* ═══════════════════════════════════════════
+       MOBILE LAYOUT (≤ 640px)
+       - No sidebar, full width
+       - Fixed bottom nav bar
+       - Large touch targets
+       - Card-style tables instead of overflow
+    ═══════════════════════════════════════════ */
+    @media(max-width:640px){
+      body{padding-bottom:calc(var(--bottom-nav-h) + var(--safe-bottom));}
+      #sidebar{display:none !important;}
+      #main-content{margin-left:0;width:100%;max-width:100vw;}
+
+      /* Mobile top header */
+      .main-topbar{
+        height:52px;padding:0 10px;
+        background:var(--sidebar);
+        border-bottom:1px solid var(--border);
+        gap:6px;
+        flex-wrap:nowrap;
+        overflow:hidden;
+        width:100%;
+        box-sizing:border-box;
+      }
+      .topbar-title{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1;min-width:0;}
+      .topbar-sub{display:none;}
+      /* Topbar left group shrinks if needed */
+      .main-topbar > div:first-child{flex-shrink:1;min-width:0;overflow:hidden;}
+
+      /* Owner toggle in topbar on mobile — compact pill */
+      .mobile-owner-toggle{display:flex !important;flex-shrink:0;}
+      .mob-owner-btn{padding:4px 9px !important;font-size:11px !important;}
+
+      /* Hide refresh button on mobile to save space */
+      .desktop-refresh{display:none !important;}
+
+      .main-body{padding:12px 10px 8px;width:100%;max-width:100%;overflow-x:hidden;box-sizing:border-box;}
+
+      /* Stat cards: single column, horizontal layout on mobile */
+      .stats-grid{grid-template-columns:1fr 1fr !important;gap:8px !important;}
+      .stat-card{
+        padding:12px 14px !important;
+        min-height:unset !important;
+        flex-direction:column !important;
+        align-items:flex-start !important;
+        justify-content:space-between !important;
+        gap:4px !important;
+      }
+      .stat-card::after{width:100% !important;height:3px !important;top:0 !important;left:0 !important;right:0 !important;}
+      .stat-value{font-size:20px !important;word-break:break-word !important;white-space:normal !important;}
+      .stat-icon{display:none !important;}
+      .stat-note{font-size:10px !important;white-space:normal;margin-top:2px !important;}
+      .stat-label{font-size:9px !important;margin-bottom:3px !important;letter-spacing:0.5px;}
+      /* Income page same */
+      #page-income .stats-grid{grid-template-columns:1fr 1fr !important;}
+
+      /* Progress section */
+      .progress-section{padding:16px !important;}
+
+      /* Tables → card list on mobile */
+      .table-card{border-radius:12px !important;overflow:hidden;}
+      .table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;}
+      table{min-width:460px;}
+
+      /* Form cards */
+      .form-card{padding:14px !important;border-radius:12px !important;}
+      .form-grid{grid-template-columns:1fr !important;}
+      .form-input,.form-textarea,.form-select{
+        font-size:16px !important;
+        padding:13px 14px !important;
+      }
+
+      /* Timeline */
+      .timeline-item{grid-template-columns:60px 1fr !important;gap:10px !important;}
+      .tl-circle{width:38px !important;height:38px !important;font-size:10px !important;}
+      .timeline-item::before{left:41px !important;}
+      .tl-img{height:180px !important;}
+
+      /* Mobile item-card rows (replaces table rows) */
+      .mobile-item-card{
+        background:var(--surface2);
+        border-radius:10px;
+        padding:12px 13px;
+        margin-bottom:8px;
+        border:1px solid var(--border);
+        width:100%;
+        box-sizing:border-box;
+      }
+      .mic-name{font-size:14px;font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+      .mic-meta{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:3px;margin-bottom:7px;}
+      .mic-meta span{display:block;}
+      .mic-total{font-family:'Nunito',sans-serif;font-weight:800;font-size:20px;color:var(--accent-text);}
+      .mic-grand{background:rgba(223,216,153,0.25);border:1px solid rgba(223,216,153,0.5);
+        border-radius:10px;padding:13px 14px;margin-top:4px;
+        display:flex;justify-content:space-between;align-items:center;
+        width:100%;box-sizing:border-box;}
+      .mic-grand-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);}
+      .mic-grand-value{font-family:'Nunito',sans-serif;font-weight:800;font-size:22px;color:var(--accent-text);}
+
+      /* Income record cards */
+      .inc-rec-card{background:var(--surface2);border-radius:10px;padding:13px 14px;
+        margin-bottom:8px;border:1px solid var(--border);
+        display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+      .inc-rec-left .irc-desc{font-size:14px;font-weight:600;margin-bottom:3px;}
+      .inc-rec-left .irc-meta{font-size:11px;color:var(--muted);}
+      .inc-rec-right{font-family:'Nunito',sans-serif;font-weight:800;font-size:18px;color:var(--green);white-space:nowrap;}
+
+      /* Upload area */
+      .upload-area{padding:20px !important;}
+
+      /* Buttons full-width */
+      .btn-mobile-full{width:100%;justify-content:center;}
+    }
+
+    /* ═══════════════════════════════════════════
+       MOBILE BOTTOM NAV BAR
+    ═══════════════════════════════════════════ */
+    #bottom-nav{
+      display:none; /* shown only on mobile via media query */
+      position:fixed;bottom:0;left:0;right:0;
+      height:calc(var(--bottom-nav-h) + var(--safe-bottom));
+      padding-bottom:var(--safe-bottom);
+      background:var(--sidebar);
+      border-top:1px solid var(--border);
+      z-index:200;
+    }
+    .bottom-nav-inner{
+      display:flex;height:var(--bottom-nav-h);
+    }
+    .bnav-item{
+      flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:4px;border:none;background:transparent;color:var(--muted);
+      font-family:'Nunito',sans-serif;font-size:10px;font-weight:600;
+      cursor:pointer;transition:color 0.15s;padding:0;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .bnav-item.active{color:var(--accent-text);}
+    .bnav-icon{font-size:22px;line-height:1;}
+    .bnav-dot{width:4px;height:4px;border-radius:50%;background:var(--accent);
+      opacity:0;transition:opacity 0.15s;margin-top:-2px;}
+    .bnav-item.active .bnav-dot{opacity:1;}
+
+    /* Mobile owner toggle in topbar */
+    .mobile-owner-toggle{
+      display:none;
+      background:var(--surface2);border:1px solid var(--border);
+      border-radius:20px;padding:3px;gap:2px;align-items:center;
+    }
+    .mob-owner-btn{
+      padding:5px 12px;border-radius:16px;border:none;
+      background:transparent;color:var(--muted);
+      font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;
+      cursor:pointer;transition:all 0.2s;white-space:nowrap;line-height:1;
+    }
+    .mob-owner-btn.active{background:var(--accent);color:#2c2a1a;}
+
+    @media(max-width:640px){
+      #bottom-nav{display:block;}
+    }
+
+    /* ═══════════════════════════════════════════
+       PAGES
+    ═══════════════════════════════════════════ */
+    .page{display:none;animation:fadeIn 0.22s ease;}
+    .page.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ═══════════════════════════════════════════
+       STAT CARDS
+    ═══════════════════════════════════════════ */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      padding:20px 22px;position:relative;overflow:hidden;transition:transform 0.2s,border-color 0.2s;
+      display:flex;flex-direction:column;justify-content:space-between;min-height:110px;}
+    .stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent2);opacity:0.7;}
+    .stat-card.green::after{background:var(--green);}
+    .stat-card.red::after{background:var(--red);}
+    .stat-card.blue::after{background:var(--blue);}
+    .stat-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px;}
+    .stat-value{font-family:'Nunito',sans-serif;font-weight:800;font-size:28px;color:var(--text);line-height:1;}
+    .stat-value.green{color:var(--green);}
+    .stat-value.red{color:var(--red);}
+    .stat-icon{position:absolute;right:16px;top:16px;font-size:20px;opacity:0.12;}
+    .stat-note{font-size:11px;color:var(--muted);margin-top:8px;}
+
+    /* ═══════════════════════════════════════════
+       TABLE CARD (desktop)
+    ═══════════════════════════════════════════ */
+    .table-card{background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);overflow:hidden;margin-bottom:22px;}
+    .table-card-header{padding:16px 22px;border-bottom:1px solid var(--border);
+      font-family:'Nunito',sans-serif;font-weight:700;font-size:16px;color:var(--text);
+      display:flex;align-items:center;justify-content:space-between;}
+    table{width:100%;border-collapse:collapse;}
+    th{padding:11px 22px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;
+      letter-spacing:1px;color:var(--muted);background:var(--surface2);border-bottom:1px solid var(--border);}
+    td{padding:13px 22px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:rgba(223,216,153,0.12);}
+    .amount{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;}
+    .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;}
+    .badge-feed{background:rgba(91,127,166,0.15);color:var(--blue);}
+    .badge-supply{background:rgba(107,143,78,0.15);color:var(--green);}
+    .badge-piglet{background:rgba(181,168,74,0.2);color:var(--pig);}
+    .grand-total-row td{background:var(--surface2);font-weight:700;border-top:1px solid var(--border);}
+
+    /* ═══════════════════════════════════════════
+       PROGRESS BAR SECTION
+    ═══════════════════════════════════════════ */
+    .progress-section{background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);padding:22px 24px;margin-bottom:22px;}
+    .progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+    .progress-title{font-family:'Nunito',sans-serif;font-weight:700;font-size:15px;color:var(--text);}
+    .progress-pct{font-size:20px;font-weight:800;color:var(--accent-text);}
+    .bar-track{height:10px;background:var(--border);border-radius:5px;overflow:hidden;}
+    .bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent2),var(--green));transition:width 1.2s ease;}
+    .bar-labels{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--muted);}
+
+    /* ═══════════════════════════════════════════
+       FORMS
+    ═══════════════════════════════════════════ */
+    .form-card{background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);padding:24px;margin-bottom:22px;}
+    .form-title{font-family:'Nunito',sans-serif;font-weight:700;font-size:17px;margin-bottom:18px;
+      display:flex;align-items:center;gap:8px;color:var(--text);}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px;}
+    .form-group{display:flex;flex-direction:column;gap:7px;}
+    .form-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);}
+    .form-input,.form-textarea,.form-select{
+      background:var(--bg);border:1px solid var(--border);border-radius:9px;
+      padding:11px 13px;color:var(--text);font-family:'Nunito',sans-serif;
+      font-size:14px;transition:border-color 0.2s;outline:none;width:100%;
+      -webkit-appearance:none;appearance:none;
+    }
+    .form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--accent);}
+    .form-textarea{resize:vertical;min-height:70px;}
+    .form-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+    .form-select option{background:var(--surface2);}
+
+    /* Upload */
+    .upload-area{border:2px dashed var(--border);border-radius:10px;padding:24px;
+      text-align:center;cursor:pointer;transition:all 0.2s;}
+    .upload-area:hover,.upload-area:active{border-color:var(--accent);background:rgba(223,216,153,0.15);}
+    .upload-area input{display:none;}
+    .upload-icon{font-size:28px;margin-bottom:7px;}
+    .upload-text{font-size:12px;color:var(--muted);}
+    .upload-preview{width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin-top:9px;display:none;}
+
+    /* Buttons */
+    .btn{padding:12px 22px;border-radius:10px;border:none;cursor:pointer;
+      font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;
+      transition:all 0.2s;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+      -webkit-appearance:none;touch-action:manipulation;min-height:46px;}
+    .btn-primary{background:var(--accent);color:#2c2a1a;}
+    .btn-primary:active{background:var(--accent2);}
+    .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+    .btn-secondary:active{border-color:var(--accent);color:var(--accent-text);}
+    .btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+    /* ═══════════════════════════════════════════
+       TIMELINE / MONTHLY PROGRESS
+    ═══════════════════════════════════════════ */
+    .timeline{display:flex;flex-direction:column;gap:16px;}
+    .timeline-item{display:grid;grid-template-columns:90px 1fr;gap:14px;position:relative;}
+    .timeline-item::before{content:'';position:absolute;left:43px;top:48px;bottom:-16px;
+      width:1px;background:var(--border);}
+    .timeline-item:last-child::before{display:none;}
+    .tl-month{text-align:center;padding-top:4px;}
+    .tl-circle{width:42px;height:42px;border-radius:50%;background:var(--accent);color:#2c2a1a;
+      font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;}
+    .tl-date{font-size:10px;color:var(--muted);}
+    .tl-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+    .tl-img-wrap{position:relative;cursor:pointer;overflow:hidden;}
+    .tl-img-wrap:active .tl-img{opacity:0.85;}
+    .tl-img{width:100%;height:200px;object-fit:cover;display:block;transition:opacity 0.15s;}
+    .tl-img-month-label{
+      position:absolute;top:0;left:0;right:0;
+      padding:10px 14px 32px;
+      background:linear-gradient(to bottom,rgba(0,0,0,0.58) 0%,transparent 100%);
+      color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;
+      pointer-events:none;
+    }
+    .tl-img-tap-hint{
+      position:absolute;bottom:8px;right:10px;
+      background:rgba(0,0,0,0.42);color:#fff;
+      font-size:10px;font-weight:600;border-radius:20px;padding:3px 9px;
+      pointer-events:none;
+    }
+    .tl-placeholder{width:100%;height:100px;background:var(--surface2);display:flex;
+      flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:12px;}
+    .tl-body{padding:14px;}
+    .tl-month-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;margin-bottom:7px;}
+    .tl-notes{font-size:13px;color:var(--text);line-height:1.6;}
+    .tl-meta{display:flex;gap:12px;margin-top:9px;flex-wrap:wrap;}
+    .tl-meta-item{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;}
+
+    /* ═══════════════════════════════════════════
+       LIGHTBOX
+    ═══════════════════════════════════════════ */
+    #lightbox{
+      display:none;position:fixed;inset:0;z-index:9999;
+      background:rgba(0,0,0,0.93);
+      flex-direction:column;align-items:center;justify-content:center;
+    }
+    #lightbox.open{display:flex;}
+    #lightbox-header{
+      position:absolute;top:0;left:0;right:0;
+      padding-top:max(env(safe-area-inset-top,0px),14px);
+      padding-left:18px;padding-right:18px;padding-bottom:20px;
+      display:flex;align-items:center;justify-content:space-between;
+      background:linear-gradient(to bottom,rgba(0,0,0,0.72) 0%,transparent 100%);
+    }
+    #lightbox-month{
+      font-family:'Nunito',sans-serif;font-weight:800;font-size:20px;color:#fff;
+    }
+    #lightbox-close{
+      background:rgba(255,255,255,0.18);border:none;color:#fff;
+      font-size:20px;width:38px;height:38px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;cursor:pointer;
+      -webkit-tap-highlight-color:transparent;flex-shrink:0;
+    }
+    #lightbox-img{
+      max-width:100%;max-height:100vh;object-fit:contain;display:block;
+    }
+
+    /* ═══════════════════════════════════════════
+       PHOTO COMPARISON SLIDER
+    ═══════════════════════════════════════════ */
+    .compare-slider-container{
+      position:relative;width:100%;border-radius:12px;overflow:hidden;
+      user-select:none;touch-action:none;cursor:col-resize;
+      background:var(--surface2);
+    }
+    .compare-img{
+      width:100%;height:280px;object-fit:cover;display:block;
+    }
+    .compare-img-a{
+      position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:1;
+    }
+    .compare-img-b-wrap{
+      position:absolute;top:0;right:0;bottom:0;
+      width:50%;overflow:hidden;z-index:2;
+    }
+    .compare-img-b-wrap .compare-img{
+      position:absolute;top:0;right:0;
+      width:100%;height:100%;
+      object-fit:cover;
+      /* Keep image anchored to the right so it doesn't shift as the wrap changes */
+      object-position:right center;
+      min-width:var(--slider-full-w, 100%);
+    }
+    /* Spacer to give the container its height */
+    .compare-spacer{width:100%;height:280px;display:block;visibility:hidden;}
+    .compare-divider{
+      position:absolute;top:0;bottom:0;z-index:3;
+      width:2px;background:#fff;left:50%;transform:translateX(-50%);
+      box-shadow:0 0 10px rgba(0,0,0,0.5);pointer-events:none;
+    }
+    .compare-handle{
+      position:absolute;top:50%;left:50%;
+      transform:translate(-50%,-50%);
+      width:40px;height:40px;border-radius:50%;
+      background:#fff;box-shadow:0 2px 14px rgba(0,0,0,0.35);
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;color:#444;font-weight:700;
+    }
+    .compare-label-a,.compare-label-b{
+      position:absolute;bottom:12px;
+      background:rgba(0,0,0,0.55);color:#fff;
+      font-size:11px;font-weight:700;padding:4px 11px;border-radius:20px;z-index:4;
+      pointer-events:none;
+    }
+    .compare-label-a{left:10px;}
+    .compare-label-b{right:10px;}
+    .compare-weight-bar{
+      display:flex;align-items:center;justify-content:center;
+      gap:10px;padding:12px 14px;background:var(--surface2);
+      border-top:1px solid var(--border);font-size:13px;flex-wrap:wrap;text-align:center;
+    }
+    .compare-weight-pill{
+      padding:4px 12px;border-radius:20px;font-weight:700;font-size:12px;
+      background:var(--surface);border:1px solid var(--border);
+    }
+    .compare-arrow{font-size:18px;color:var(--muted);}
+    .compare-gain{font-weight:800;font-size:14px;}
+
+    /* Swipe hint animation */
+    @keyframes swipeHint{
+      0%{transform:translateX(-50%) translateX(0)}
+      30%{transform:translateX(-50%) translateX(-18px)}
+      60%{transform:translateX(-50%) translateX(18px)}
+      100%{transform:translateX(-50%) translateX(0)}
+    }
+    .compare-handle.hint{animation:swipeHint 0.9s ease-in-out;}
+
+    /* ═══════════════════════════════════════════
+       WEIGHT CHART (canvas-based)
+    ═══════════════════════════════════════════ */
+    #weight-chart{border-radius:8px;}
+
+    /* ═══════════════════════════════════════════
+       NOTICE / VIEW-ONLY BANNER
+    ═══════════════════════════════════════════ */
+    .view-notice{background:var(--surface);border:1px solid var(--border);
+      border-left:3px solid var(--accent2);border-radius:10px;
+      padding:13px 18px;margin-bottom:20px;font-size:13px;color:var(--muted);display:none;}
+
+    /* ═══════════════════════════════════════════
+       SKELETON LOADER
+    ═══════════════════════════════════════════ */
+    .skeleton{background:linear-gradient(90deg,var(--surface2) 25%,#e8e6c8 50%,var(--surface2) 75%);
+      background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:4px;}
+    .skeleton-line{height:14px;border-radius:4px;margin:6px 0;}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+    /* ═══════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════ */
+    .toast{position:fixed;bottom:calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px);
+      left:50%;transform:translateX(-50%) translateY(20px);
+      background:var(--surface);border:1px solid var(--border);
+      border-left:3px solid var(--green);border-radius:10px;
+      padding:12px 18px;font-size:13px;white-space:nowrap;
+      box-shadow:0 8px 32px rgba(44,42,26,0.15);z-index:9998;
+      opacity:0;transition:all 0.3s;pointer-events:none;}
+    .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+    .toast.error{border-left-color:var(--red);}
+    @media(min-width:641px){
+      .toast{bottom:24px;left:auto;right:24px;transform:translateY(20px);}
+      .toast.show{transform:translateY(0);}
+    }
+
+    /* ═══════════════════════════════════════════
+       EMPTY STATE
+    ═══════════════════════════════════════════ */
+    .empty{text-align:center;padding:44px 18px;color:var(--muted);}
+    .empty-icon{font-size:40px;margin-bottom:11px;}
+    .empty h3{font-size:16px;color:var(--text);margin-bottom:5px;}
+
+    /* ═══════════════════════════════════════════
+       MOBILE HAMBURGER (tablet 641-768)
+    ═══════════════════════════════════════════ */
+    #menu-toggle{display:none;position:fixed;top:12px;left:12px;z-index:300;
+      background:var(--surface);border:1px solid var(--border);border-radius:8px;
+      padding:8px 10px;cursor:pointer;font-size:17px;color:var(--text);}
+    #sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(44,42,26,0.4);z-index:190;}
+    @media(min-width:641px) and (max-width:900px){
+      #sidebar{transform:translateX(-100%);}
+      #sidebar.open{transform:translateX(0);}
+      #sidebar-overlay.open{display:block;}
+      #menu-toggle{display:block;}
+      #main-content{margin-left:0;}
+      .main-topbar{padding:0 14px 0 52px;}
+      .main-body{padding:18px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ LOADING ═══ -->
+<div id="loading-screen">
+  <div class="pig-bounce">🐷</div>
+  <div class="loading-title">Piggery Business 2026</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div class="loading-sub" id="loading-msg">Loading your farm data...</div>
+</div>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <span class="login-pig">🐷</span>
+      <div class="login-title">Piggery Business 2026</div>
+      <div class="login-sub">Sign in to continue</div>
+    </div>
+    <div class="login-field">
+      <label class="login-label" for="login-email">Email</label>
+      <input class="login-input" id="login-email" type="email" placeholder="your@gmail.com" autocomplete="email" inputmode="email"/>
+    </div>
+    <div class="login-field">
+      <label class="login-label" for="login-password">Password</label>
+      <input class="login-input" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password"/>
+    </div>
+    <button class="login-btn" id="login-btn" onclick="doLogin()">🐷 Login</button>
+    <div class="login-error" id="login-error"></div>
+    <div class="login-hint">Authorized users only.<br>Contact Christian for access.</div>
+  </div>
+</div>
+
+<!-- ═══ TABLET HAMBURGER ═══ -->
+<button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+<div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- ═══ DESKTOP SIDEBAR ═══ -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-title"><span>🐷</span> Piggery 2026</div>
+    <div class="sidebar-logo-sub">Business Tracker</div>
+  </div>
+  <div class="sidebar-owner">
+    <div class="sidebar-owner-label">Viewing Owner</div>
+    <div class="owner-pills-sidebar">
+      <button class="owner-pill-sidebar active" id="spill-Orland"    onclick="switchOwner('Orland',this,'sidebar')">Orland</button>
+      <button class="owner-pill-sidebar"         id="spill-Christian" onclick="switchOwner('Christian',this,'sidebar')">Christian</button>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-nav-label">Menu</div>
+    <button class="sidebar-nav-item active" id="snav-dashboard" onclick="switchPage('dashboard',this,'sidebar')">
+      <span class="snav-icon">📊</span> Dashboard
+    </button>
+    <button class="sidebar-nav-item" id="snav-expenses" onclick="switchPage('expenses',this,'sidebar')">
+      <span class="snav-icon">💸</span> Expenses
+    </button>
+    <button class="sidebar-nav-item" id="snav-income" onclick="switchPage('income',this,'sidebar')">
+      <span class="snav-icon">💰</span> Income
+    </button>
+    <button class="sidebar-nav-item" id="snav-progress" onclick="switchPage('progress',this,'sidebar')">
+      <span class="snav-icon">📅</span> Monthly Progress
+    </button>
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-chip">
+      <div class="user-avatar" id="user-avatar">?</div>
+      <div style="min-width:0">
+        <div class="user-name" id="user-name">—</div>
+        <div class="user-role" id="user-role">—</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<div id="main-content">
+
+  <!-- Top bar -->
+  <div class="main-topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">📊 Dashboard</div>
+      <div class="topbar-sub"   id="topbar-sub">Overview of your piggery business</div>
+    </div>
+    <!-- Mobile: owner toggle in topbar -->
+    <div class="mobile-owner-toggle" id="mobile-owner-toggle">
+      <button class="mob-owner-btn active" id="mpill-Orland"    onclick="switchOwner('Orland',this,'mobile')">Orland</button>
+      <button class="mob-owner-btn"        id="mpill-Christian"  onclick="switchOwner('Christian',this,'mobile')">Christian</button>
+    </div>
+    <!-- Desktop: refresh button -->
+    <button class="btn btn-secondary desktop-refresh" onclick="refreshAll()" style="font-size:12px;padding:7px 13px;min-height:36px">🔄 <span class="refresh-label">Refresh</span></button>
+  </div>
+
+  <!-- Page content -->
+  <div class="main-body">
+
+    <!-- ══════════ DASHBOARD ══════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-label">Total Capital</div>
+          <div class="stat-value" id="d-capital">—</div>
+          <div class="stat-icon">💸</div>
+          <div class="stat-note">All expenses</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Total Income</div>
+          <div class="stat-value green" id="d-income">—</div>
+          <div class="stat-icon">📈</div>
+          <div class="stat-note">Revenue</div>
+        </div>
+        <div class="stat-card" id="d-profit-card">
+          <div class="stat-label">Profit / Loss</div>
+          <div class="stat-value" id="d-profit">—</div>
+          <div class="stat-icon">⚖️</div>
+          <div class="stat-note" id="d-profit-note">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Piglet Cost</div>
+          <div class="stat-value" id="d-piglet">—</div>
+          <div class="stat-icon">🐷</div>
+          <div class="stat-note" id="d-piglet-note">—</div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-header">
+          <div class="progress-title">💰 Capital Recovery</div>
+          <div class="progress-pct" id="d-pct">0%</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="d-bar" style="width:0%"></div></div>
+        <div class="bar-labels">
+          <span id="d-bar-income">₱0 income</span>
+          <span id="d-bar-capital">₱0 capital</span>
+        </div>
+      </div>
+
+      <!-- Desktop table / Mobile cards -->
+      <div class="table-card">
+        <div class="table-card-header">🌾 Feed & Supply Breakdown</div>
+        <!-- Desktop table (hidden on mobile) -->
+        <div class="table-responsive desktop-table">
+          <table>
+            <thead><tr>
+              <th>Item</th><th>Objective</th><th>Protein</th>
+              <th class="amount">Price</th><th class="amount">Delivery</th><th class="amount">Total</th>
+            </tr></thead>
+            <tbody id="d-feed-tbody">
+              <tr><td colspan="6"><div class="skeleton skeleton-line" style="margin:10px 16px"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Mobile cards (hidden on desktop) -->
+        <div class="mobile-cards" id="d-feed-cards" style="padding:12px"></div>
+      </div>
+    </div>
+
+    <!-- ══════════ EXPENSES ══════════ -->
+    <div class="page" id="page-expenses">
+      <div class="table-card">
+        <div class="table-card-header">
+          <span>💸 All Expenses</span>
+          <span id="exp-total-label" style="font-size:12px;color:var(--muted);font-family:'Nunito',sans-serif"></span>
+        </div>
+        <div class="table-responsive desktop-table">
+          <table>
+            <thead><tr>
+              <th>Item</th><th>Category</th><th>Objective</th><th>Protein</th>
+              <th class="amount">Price</th><th class="amount">Delivery</th><th class="amount">Total</th>
+            </tr></thead>
+            <tbody id="exp-tbody">
+              <tr><td colspan="7"><div class="skeleton skeleton-line" style="margin:10px 16px"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mobile-cards" id="exp-cards" style="padding:12px"></div>
+      </div>
+    </div>
+
+    <!-- ══════════ INCOME ══════════ -->
+    <div class="page" id="page-income">
+      <div class="view-notice" id="income-view-notice">
+        👁 <strong style="color:var(--text)">View only.</strong> Only Christian can add income entries.
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card blue">
+          <div class="stat-label">Total Capital</div>
+          <div class="stat-value" id="i-capital">—</div>
+          <div class="stat-icon">💸</div>
+          <div class="stat-note">From expenses</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Total Income</div>
+          <div class="stat-value green" id="i-income">—</div>
+          <div class="stat-icon">📈</div>
+          <div class="stat-note">Revenue</div>
+        </div>
+        <div class="stat-card" id="i-profit-card">
+          <div class="stat-label">Profit / Loss</div>
+          <div class="stat-value" id="i-profit">—</div>
+          <div class="stat-icon">⚖️</div>
+          <div class="stat-note" id="i-profit-note">—</div>
+        </div>
+      </div>
+      <!-- Add income form (admin only) -->
+      <div class="form-card admin-only">
+        <div class="form-title">➕ Add Income Entry</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <input type="text" class="form-input" id="inc-desc" placeholder="e.g. Sold pig to market" autocomplete="off"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Amount (₱)</label>
+            <input type="number" class="form-input" id="inc-amount" placeholder="0" min="0" inputmode="numeric"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes (optional)</label>
+            <input type="text" class="form-input" id="inc-notes" placeholder="Additional info" autocomplete="off"/>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-mobile-full" id="save-income-btn" onclick="saveIncome()">💰 Save Income</button>
+      </div>
+      <!-- Records -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <span>📋 Income Records</span>
+          <span id="inc-count" style="font-size:12px;color:var(--muted);font-family:'Nunito',sans-serif"></span>
+        </div>
+        <!-- Desktop table -->
+        <div class="table-responsive desktop-table">
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Notes</th><th class="amount">Amount</th></tr></thead>
+            <tbody id="inc-tbody">
+              <tr><td colspan="4"><div class="skeleton skeleton-line" style="margin:10px 16px"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Mobile cards -->
+        <div class="mobile-cards" id="inc-cards" style="padding:12px"></div>
+      </div>
+    </div>
+
+    <!-- ══════════ MONTHLY PROGRESS ══════════ -->
+    <div class="page" id="page-progress">
+      <div class="view-notice" id="progress-view-notice">
+        👁 <strong style="color:var(--text)">View only.</strong> Only Christian can add updates.
+      </div>
+
+      <!-- ── Weight Chart ── -->
+      <div class="progress-section" id="weight-chart-section" style="display:none">
+        <div class="progress-header">
+          <div class="progress-title">⚖️ Weight Over Time</div>
+          <div id="weight-latest-badge" style="font-size:13px;font-weight:700;color:var(--accent-text)"></div>
+        </div>
+        <canvas id="weight-chart" style="width:100%;height:160px;display:block;margin-top:8px"></canvas>
+        <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--muted)">
+          <span id="weight-adg"></span>
+          <span id="weight-total-gain"></span>
+        </div>
+      </div>
+
+      <!-- ── Photo Comparison ── -->
+      <div class="table-card" id="compare-section" style="display:none;margin-bottom:22px">
+        <div class="table-card-header">
+          🖼️ Photo Comparison
+          <span style="font-size:11px;color:var(--muted);font-weight:400">Drag the slider to compare</span>
+        </div>
+        <div style="padding:14px">
+          <div style="display:flex;gap:10px;margin-bottom:14px">
+            <div style="flex:1">
+              <div class="form-label" style="margin-bottom:5px">📷 Before</div>
+              <select class="form-select" id="compare-a" onchange="updateComparison()" style="font-size:13px;padding:9px 10px"></select>
+            </div>
+            <div style="flex:1">
+              <div class="form-label" style="margin-bottom:5px">📷 After</div>
+              <select class="form-select" id="compare-b" onchange="updateComparison()" style="font-size:13px;padding:9px 10px"></select>
+            </div>
+          </div>
+          <div id="compare-display">
+            <div id="compare-slider-wrap" style="display:none">
+              <div class="compare-slider-container" id="compare-slider-container">
+                <img id="compare-img-a" class="compare-img compare-img-a" src="" alt="Before"/>
+                <img class="compare-spacer" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""/>
+                <div class="compare-img-b-wrap" id="compare-img-b-wrap">
+                  <img id="compare-img-b" class="compare-img" src="" alt="After"/>
+                </div>
+                <div class="compare-divider" id="compare-divider">
+                  <div class="compare-handle" id="compare-handle">◀▶</div>
+                </div>
+                <div class="compare-label-a" id="compare-label-a">◀ Before</div>
+                <div class="compare-label-b" id="compare-label-b">After ▶</div>
+              </div>
+              <!-- Weight diff bar -->
+              <div class="compare-weight-bar" id="compare-weight-bar" style="display:none">
+                <span class="compare-weight-pill" id="cw-before">—</span>
+                <span class="compare-arrow">→</span>
+                <span class="compare-weight-pill" id="cw-after">—</span>
+                <span class="compare-gain" id="cw-gain"></span>
+              </div>
+            </div>
+            <div id="compare-no-photos" style="text-align:center;padding:32px;color:var(--muted);font-size:13px">
+              🐷 Select two months with photos to compare
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Add form ── -->
+      <div class="form-card admin-only">
+        <div class="form-title">📷 Add Monthly Update</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Month</label>
+            <select class="form-select" id="prog-month">
+              <option>January</option><option>February</option><option>March</option>
+              <option>April</option><option>May</option><option>June</option>
+              <option>July</option><option>August</option><option>September</option>
+              <option>October</option><option>November</option><option>December</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Weight (kg)</label>
+            <input type="number" class="form-input" id="prog-weight" placeholder="e.g. 25" min="0" inputmode="decimal"/>
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label class="form-label">Notes / Observations</label>
+            <textarea class="form-textarea" id="prog-notes" placeholder="Health update, feed changes, behavior..."></textarea>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:15px">
+          <label class="form-label">Photo</label>
+          <div class="upload-area" id="upload-area" onclick="document.getElementById('prog-img').click()">
+            <input type="file" id="prog-img" accept="image/*" capture="environment" onchange="previewImage(this)"/>
+            <div class="upload-icon" id="upload-icon">📸</div>
+            <div class="upload-text" id="upload-text">Tap to take or upload a photo</div>
+            <img id="upload-preview" class="upload-preview" alt="Preview"/>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-primary btn-mobile-full" id="save-prog-btn" onclick="saveProgress()">📅 Save Update</button>
+          <span id="prog-status" style="font-size:12px;color:var(--muted)"></span>
+        </div>
+      </div>
+
+      <!-- ── Timeline ── -->
+      <div id="progress-timeline">
+        <div class="empty">
+          <div class="empty-icon">🐷</div>
+          <h3>No entries yet</h3>
+          <p>Add the first monthly update above!</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-body -->
+</div><!-- /main-content -->
+
+<!-- ═══ MOBILE BOTTOM NAV ═══ -->
+<nav id="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bnav-item active" id="bnav-dashboard" onclick="switchPage('dashboard',this,'bottom')">
+      <span class="bnav-icon">📊</span>
+      <span>Dashboard</span>
+      <div class="bnav-dot"></div>
+    </button>
+    <button class="bnav-item" id="bnav-expenses" onclick="switchPage('expenses',this,'bottom')">
+      <span class="bnav-icon">💸</span>
+      <span>Expenses</span>
+      <div class="bnav-dot"></div>
+    </button>
+    <button class="bnav-item" id="bnav-income" onclick="switchPage('income',this,'bottom')">
+      <span class="bnav-icon">💰</span>
+      <span>Income</span>
+      <div class="bnav-dot"></div>
+    </button>
+    <button class="bnav-item" id="bnav-progress" onclick="switchPage('progress',this,'bottom')">
+      <span class="bnav-icon">📅</span>
+      <span>Progress</span>
+      <div class="bnav-dot"></div>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══ LIGHTBOX ═══ -->
+<div id="lightbox" onclick="closeLightbox()">
+  <div id="lightbox-header" onclick="event.stopPropagation()">
+    <div id="lightbox-month"></div>
+    <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  </div>
+  <img id="lightbox-img" src="" alt="" onclick="event.stopPropagation()"/>
+</div>
+
+<script>
+  // ── Identity (populated after login) ──────────────────────
+  let AUTH_TOKEN    = '';
+  let isAdmin       = false;
+  let userEmail     = '';
+  let allowedOwners = [];
+  let defaultOwner  = 'Orland';
+
+  // ── State ──────────────────────────────────────────────────
+  let currentOwner = defaultOwner;
+  let currentPage  = 'dashboard';
+  const cache = { Orland: {}, Christian: {} };
+  let uploadedImageBase64 = null;
+  const isMobile = () => window.innerWidth <= 640;
+
+  // ── Init ───────────────────────────────────────────────────
+  window.onload = function() {
+    // Hide the app loading screen, show login instead
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('login-screen').style.display   = 'flex';
+    document.getElementById('login-email').focus();
+
+    // Allow pressing Enter to submit login
+    document.getElementById('login-password').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') doLogin();
+    });
+    document.getElementById('login-email').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('login-password').focus();
+    });
+  };
+
+  // ── Login ───────────────────────────────────────────────────
+  function doLogin() {
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const btn      = document.getElementById('login-btn');
+    const err      = document.getElementById('login-error');
+
+    if (!email || !password) { err.textContent = 'Please enter email and password.'; return; }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Logging in...';
+    err.textContent = '';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (!result.success) {
+          err.textContent = result.message;
+          btn.disabled = false;
+          btn.textContent = '🐷 Login';
+          return;
+        }
+        // Store identity
+        AUTH_TOKEN    = result.token;
+        isAdmin       = result.isAdmin;
+        userEmail     = result.email;
+        allowedOwners = result.allowedOwners;
+        defaultOwner  = result.defaultOwner;
+        currentOwner  = defaultOwner;
+
+        // Hide login, show app
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('loading-screen').style.display = 'flex';
+        document.getElementById('loading-screen').style.opacity = '1';
+
+        // Boot the app
+        bootApp();
+      })
+      .withFailureHandler(function(e) {
+        err.textContent = 'Login error: ' + e.message;
+        btn.disabled = false;
+        btn.textContent = '🐷 Login';
+      })
+      .loginUser(email, password);
+  }
+
+  function bootApp() {
+    // Hide owner pills not allowed for this user
+    ['Orland','Christian'].forEach(function(owner) {
+      if (!allowedOwners.includes(owner)) {
+        ['spill-','mpill-'].forEach(function(prefix) {
+          const el = document.getElementById(prefix + owner);
+          if (el) el.style.display = 'none';
+        });
+      }
+    });
+    if (allowedOwners.length === 1) {
+      const mobileToggle = document.getElementById('mobile-owner-toggle');
+      if (mobileToggle) mobileToggle.style.display = 'none';
+      const sidebarOwner = document.querySelector('.sidebar-owner');
+      if (sidebarOwner) sidebarOwner.style.display = 'none';
+    }
+
+    document.getElementById('user-avatar').textContent = userEmail ? userEmail[0].toUpperCase() : '?';
+    document.getElementById('user-name').textContent   = userEmail;
+    document.getElementById('user-role').textContent   = isAdmin ? '👑 Owner / Admin' : '👁 View only';
+
+    document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? '' : 'none');
+    document.querySelectorAll('.view-notice').forEach(el => el.style.display = isAdmin ? 'none' : '');
+
+    applyTableMode();
+    window.addEventListener('resize', applyTableMode);
+
+    loadOwnerData(defaultOwner, function() {
+      setTimeout(function() {
+        document.getElementById('loading-screen').style.opacity = '0';
+        setTimeout(function() { document.getElementById('loading-screen').style.display = 'none'; }, 400);
+      }, 300);
+      renderAll();
+    });
+    if (allowedOwners.includes('Christian') && defaultOwner !== 'Christian') {
+      loadOwnerData('Christian', null);
+    }
+  }
+
+  // Show/hide desktop tables vs mobile cards based on screen size
+  function applyTableMode() {
+    const mobile = isMobile();
+    document.querySelectorAll('.desktop-table').forEach(el => el.style.display = mobile ? 'none' : '');
+    document.querySelectorAll('.mobile-cards').forEach(el => el.style.display = mobile ? '' : 'none');
+  }
+
+  // ── Sidebar toggle (tablet) ────────────────────────────────
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebar-overlay').classList.toggle('open');
+  }
+
+  // ── Page navigation ────────────────────────────────────────
+  // source = 'sidebar' | 'bottom' | 'mobile' | null
+  const PAGE_META = {
+    dashboard: ['📊 Dashboard',        'Overview of your piggery business'],
+    expenses:  ['💸 Expenses',          'Detailed cost breakdown'],
+    income:    ['💰 Income',            'Revenue and profit tracking'],
+    progress:  ['📅 Monthly Progress',  "Track your pig's growth month by month"],
+  };
+
+  function switchPage(page, btn, source) {
+    currentPage = page;
+
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+
+    // Update sidebar nav
+    document.querySelectorAll('.sidebar-nav-item').forEach(b => b.classList.remove('active'));
+    const snav = document.getElementById('snav-' + page);
+    if (snav) snav.classList.add('active');
+
+    // Update bottom nav
+    document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+    const bnav = document.getElementById('bnav-' + page);
+    if (bnav) bnav.classList.add('active');
+
+    const [title, sub] = PAGE_META[page];
+    document.getElementById('topbar-title').textContent = title;
+    document.getElementById('topbar-sub').textContent   = sub;
+
+    // Close tablet sidebar
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('open');
+
+    // Scroll to top
+    window.scrollTo(0, 0);
+
+    if (page === 'progress') loadProgress();
+  }
+
+  // ── Owner switch ───────────────────────────────────────────
+  function switchOwner(owner, btn, source) {
+    currentOwner = owner;
+
+    // Sync both sidebar pills and mobile pills
+    document.querySelectorAll('.owner-pill-sidebar').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.mob-owner-btn').forEach(p => p.classList.remove('active'));
+    const sp = document.getElementById('spill-' + owner);
+    const mp = document.getElementById('mpill-' + owner);
+    if (sp) sp.classList.add('active');
+    if (mp) mp.classList.add('active');
+
+    if (cache[owner].loaded) {
+      renderAll();
+      if (currentPage === 'progress') loadProgress();
+    } else {
+      setSkeletons();
+      loadOwnerData(owner, function() {
+        renderAll();
+        if (currentPage === 'progress') loadProgress();
+      });
+    }
+  }
+
+  // ── Load both dash + income for an owner ──────────────────
+  function loadOwnerData(owner, cb) {
+    google.script.run
+      .withSuccessHandler(function(dash) {
+        if (dash && !dash.error) cache[owner].dash = dash;
+        google.script.run
+          .withSuccessHandler(function(inc) {
+            cache[owner].income = inc || { entries:[], total:0 };
+            cache[owner].loaded = true;
+            if (cb) cb();
+          })
+          .withFailureHandler(function(e) {
+            cache[owner].income = { entries:[], total:0 };
+            cache[owner].loaded = true;
+            showToast('Income error: ' + e.message, true);
+            if (cb) cb();
+          })
+          .getIncomeData(AUTH_TOKEN, owner);
+      })
+      .withFailureHandler(function(e) {
+        cache[owner].loaded = true;
+        showToast('Data error: ' + e.message, true);
+        if (cb) cb();
+      })
+      .getDashboardData(AUTH_TOKEN, owner);
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderExpenses();
+    renderIncome();
+  }
+
+  function setSkeletons() {
+    const sk = '<div class="skeleton skeleton-line" style="margin:10px 0"></div>';
+    ['d-capital','d-income','d-profit','d-piglet','i-capital','i-income','i-profit']
+      .forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '...'; });
+  }
+
+  // ── Format ─────────────────────────────────────────────────
+  function fmt(n) {
+    return '₱' + (parseFloat(n)||0).toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2});
+  }
+
+  // ── Dashboard ──────────────────────────────────────────────
+  function renderDashboard() {
+    const c = cache[currentOwner];
+    const dash = c.dash, inc = c.income;
+    if (!dash) return;
+
+    const capital = parseFloat(dash.grandTotal)||0;
+    const income  = inc ? (parseFloat(inc.total)||0) : 0;
+    const profit  = income - capital;
+    const pct     = capital>0 ? Math.min((income/capital)*100,100) : 0;
+
+    document.getElementById('d-capital').textContent     = fmt(capital);
+    document.getElementById('d-income').textContent      = fmt(income);
+    document.getElementById('d-profit').textContent      = fmt(profit);
+    document.getElementById('d-profit').className        = 'stat-value '+(profit>=0?'green':'red');
+    document.getElementById('d-profit-card').className   = 'stat-card '+(profit>=0?'green':'red');
+    document.getElementById('d-profit-note').textContent = profit>=0 ? '✅ Profitable!' : '⚠️ Net loss';
+    const pig = dash.piglet||{};
+    document.getElementById('d-piglet').textContent      = fmt(pig.total||pig.price||0);
+    document.getElementById('d-piglet-note').textContent = pig.price ? 'Price '+fmt(pig.price)+' + Del '+fmt(pig.deliveryFee) : '—';
+    document.getElementById('d-pct').textContent         = pct.toFixed(1)+'%';
+    document.getElementById('d-bar').style.width         = pct+'%';
+    document.getElementById('d-bar-income').textContent  = fmt(income)+' income';
+    document.getElementById('d-bar-capital').textContent = fmt(capital)+' capital';
+
+    const items = [dash.piglet,...(dash.feedStages||[]),...(dash.supplies||[])].filter(e=>e&&e.name);
+    // Desktop table
+    document.getElementById('d-feed-tbody').innerHTML = items.length
+      ? items.map(e => feedTableRow(e)).join('')
+      : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No data in sheet.</td></tr>';
+    // Mobile cards
+    document.getElementById('d-feed-cards').innerHTML = items.length
+      ? items.map(e => feedMobileCard(e)).join('') + grandTotalMobileCard(capital)
+      : '<p style="color:var(--muted);font-size:13px;padding:8px 0">No data in sheet.</p>';
+  }
+
+  function feedTableRow(e) {
+    const isPig = e.name==='Piglet', isFeed=['Pre-Starter','Starter','Grower','Finisher'].includes(e.name);
+    const cls   = isPig?'badge-piglet':isFeed?'badge-feed':'badge-supply';
+    const lbl   = isPig?'Piglet':isFeed?'Feed':'Supply';
+    return '<tr>'
+      +'<td><strong>'+e.name+'</strong> <span class="badge '+cls+'">'+lbl+'</span></td>'
+      +'<td style="color:var(--muted)">'+(e.objective||'—')+'</td>'
+      +'<td style="color:var(--muted)">'+(e.proteinContent||'—')+'</td>'
+      +'<td class="amount">'+(e.price?fmt(e.price):'—')+'</td>'
+      +'<td class="amount">'+(e.deliveryFee?fmt(e.deliveryFee):'—')+'</td>'
+      +'<td class="amount"><strong>'+fmt(e.total)+'</strong></td>'
+      +'</tr>';
+  }
+
+  function feedMobileCard(e) {
+    const isPig = e.name==='Piglet', isFeed=['Pre-Starter','Starter','Grower','Finisher'].includes(e.name);
+    const cls   = isPig?'badge-piglet':isFeed?'badge-feed':'badge-supply';
+    const lbl   = isPig?'Piglet':isFeed?'Feed':'Supply';
+    const metas = [];
+    if (e.objective)      metas.push('🎯 '+e.objective);
+    if (e.proteinContent) metas.push('🧬 '+e.proteinContent);
+    if (e.price)          metas.push('Price: '+fmt(e.price));
+    if (e.deliveryFee)    metas.push('Del: '+fmt(e.deliveryFee));
+    return '<div class="mobile-item-card">'
+      +'<div class="mic-name"><strong>'+e.name+'</strong><span class="badge '+cls+'">'+lbl+'</span></div>'
+      +(metas.length?'<div class="mic-meta">'+metas.map(m=>'<span>'+m+'</span>').join('')+'</div>':'')
+      +'<div class="mic-total">'+fmt(e.total)+'</div>'
+      +'</div>';
+  }
+
+  function grandTotalMobileCard(total) {
+    return '<div class="mic-grand">'
+      +'<span class="mic-grand-label">Grand Total</span>'
+      +'<span class="mic-grand-value">'+fmt(total)+'</span>'
+      +'</div>';
+  }
+
+  // ── Expenses ───────────────────────────────────────────────
+  function renderExpenses() {
+    const dash = (cache[currentOwner]||{}).dash;
+    if (!dash) return;
+    const items = [dash.piglet,...(dash.feedStages||[]),...(dash.supplies||[])].filter(e=>e&&e.name);
+    document.getElementById('exp-total-label').textContent = 'Grand Total: '+fmt(dash.grandTotal);
+
+    // Desktop
+    document.getElementById('exp-tbody').innerHTML = items.map(e => {
+      const isPig=e.name==='Piglet', isFeed=['Pre-Starter','Starter','Grower','Finisher'].includes(e.name);
+      const cat=isPig?'Livestock':isFeed?'Feed':'Supply';
+      const cls=isPig?'badge-piglet':isFeed?'badge-feed':'badge-supply';
+      return '<tr>'
+        +'<td><strong>'+e.name+'</strong></td>'
+        +'<td><span class="badge '+cls+'">'+cat+'</span></td>'
+        +'<td style="color:var(--muted)">'+(e.objective||'—')+'</td>'
+        +'<td style="color:var(--muted)">'+(e.proteinContent||'—')+'</td>'
+        +'<td class="amount">'+(e.price?fmt(e.price):'—')+'</td>'
+        +'<td class="amount">'+(e.deliveryFee?fmt(e.deliveryFee):'—')+'</td>'
+        +'<td class="amount"><strong>'+fmt(e.total)+'</strong></td>'
+        +'</tr>';
+    }).join('')
+    +'<tr class="grand-total-row"><td colspan="4"><strong>Grand Total</strong></td>'
+    +'<td class="amount" colspan="3"><strong>'+fmt(dash.grandTotal)+'</strong></td></tr>';
+
+    // Mobile
+    document.getElementById('exp-cards').innerHTML = items.map(e => feedMobileCard(e)).join('')
+      + grandTotalMobileCard(dash.grandTotal);
+  }
+
+  // ── Income ─────────────────────────────────────────────────
+  function renderIncome() {
+    const c=cache[currentOwner]||{}, dash=c.dash, inc=c.income;
+    const capital = dash?(parseFloat(dash.grandTotal)||0):0;
+    const income  = inc?(parseFloat(inc.total)||0):0;
+    const profit  = income-capital;
+
+    document.getElementById('i-capital').textContent     = fmt(capital);
+    document.getElementById('i-income').textContent      = fmt(income);
+    document.getElementById('i-profit').textContent      = fmt(profit);
+    document.getElementById('i-profit').className        = 'stat-value '+(profit>=0?'green':'red');
+    document.getElementById('i-profit-card').className   = 'stat-card '+(profit>=0?'green':'red');
+    document.getElementById('i-profit-note').textContent = profit>=0?'✅ Profitable!':'⚠️ Net loss';
+
+    const tbody = document.getElementById('inc-tbody');
+    const cards = document.getElementById('inc-cards');
+    if (!inc||!inc.entries||!inc.entries.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">No income recorded yet.</td></tr>';
+      cards.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:4px 0">No income recorded yet.</p>';
+      document.getElementById('inc-count').textContent = '';
+      return;
+    }
+    document.getElementById('inc-count').textContent = inc.entries.length+' record(s)';
+    tbody.innerHTML = inc.entries.map(e =>
+      '<tr>'
+      +'<td style="color:var(--muted)">'+e.date+'</td>'
+      +'<td>'+e.description+'</td>'
+      +'<td style="color:var(--muted)">'+(e.notes||'—')+'</td>'
+      +'<td class="amount" style="color:var(--green)"><strong>'+fmt(e.amount)+'</strong></td>'
+      +'</tr>'
+    ).join('');
+    cards.innerHTML = inc.entries.map(e =>
+      '<div class="inc-rec-card">'
+      +'<div class="inc-rec-left">'
+      +'<div class="irc-desc">'+e.description+'</div>'
+      +'<div class="irc-meta">'+e.date+(e.notes?' · '+e.notes:'')+'</div>'
+      +'</div>'
+      +'<div class="inc-rec-right">'+fmt(e.amount)+'</div>'
+      +'</div>'
+    ).join('');
+  }
+
+  // ── Save income ────────────────────────────────────────────
+  function saveIncome() {
+    if (!isAdmin) { showToast('Only Christian can add income.', true); return; }
+    const desc   = document.getElementById('inc-desc').value.trim();
+    const amount = parseFloat(document.getElementById('inc-amount').value);
+    const notes  = document.getElementById('inc-notes').value.trim();
+    if (!desc) { showToast('Please enter a description.', true); return; }
+    if (!amount||isNaN(amount)||amount<=0) { showToast('Please enter a valid amount.', true); return; }
+
+    const btn = document.getElementById('save-income-btn');
+    btn.disabled = true; btn.textContent = '⏳ Saving...';
+
+    google.script.run
+      .withSuccessHandler(function() {
+        google.script.run
+          .withSuccessHandler(function(inc) {
+            cache[currentOwner].income = inc;
+            renderDashboard(); renderIncome();
+            showToast('✅ Income saved!');
+            document.getElementById('inc-desc').value='';
+            document.getElementById('inc-amount').value='';
+            document.getElementById('inc-notes').value='';
+            btn.disabled=false; btn.textContent='💰 Save Income';
+          })
+          .withFailureHandler(function(e){ showToast('Reload error: '+e.message,true); btn.disabled=false; btn.textContent='💰 Save Income'; })
+          .getIncomeData(AUTH_TOKEN, currentOwner);
+      })
+      .withFailureHandler(function(e){ showToast('Save error: '+e.message,true); btn.disabled=false; btn.textContent='💰 Save Income'; })
+      .addIncomeEntry(AUTH_TOKEN, currentOwner, desc, amount, notes);
+  }
+
+  // ── Monthly progress ───────────────────────────────────────
+  function loadProgress() {
+    document.getElementById('progress-timeline').innerHTML =
+      '<div class="empty"><div class="empty-icon" style="animation:pigbounce 0.9s infinite">🐷</div>'
+      +'<p style="color:var(--muted);margin-top:8px">Loading...</p></div>';
+    document.getElementById('weight-chart-section').style.display = 'none';
+    document.getElementById('compare-section').style.display = 'none';
+    google.script.run
+      .withSuccessHandler(renderTimeline)
+      .withFailureHandler(function(e){ showToast('Progress error: '+e.message,true); })
+      .getMonthlyProgress(AUTH_TOKEN, currentOwner);
+  }
+
+  // Store entries globally for comparison
+  let progressEntries = [];
+
+  function renderTimeline(entries) {
+    progressEntries = entries || [];
+    const container = document.getElementById('progress-timeline');
+
+    if (!entries||!entries.length) {
+      container.innerHTML='<div class="empty"><div class="empty-icon">🐷</div>'
+        +'<h3>No entries for '+currentOwner+'</h3><p>Add the first monthly update above!</p></div>';
+      document.getElementById('weight-chart-section').style.display = 'none';
+      document.getElementById('compare-section').style.display = 'none';
+      return;
+    }
+
+    // ── Weight chart ──────────────────────────────────────
+    const weighted = entries.filter(e => parseFloat(e.weight) > 0);
+    if (weighted.length >= 1) {
+      document.getElementById('weight-chart-section').style.display = '';
+      drawWeightChart(weighted);
+      const latest = weighted[weighted.length - 1];
+      const first  = weighted[0];
+      document.getElementById('weight-latest-badge').textContent =
+        'Latest: ' + latest.weight + ' kg (' + (latest.month || '') + ')';
+      // ADG and total gain
+      if (weighted.length >= 2) {
+        const totalGain = (parseFloat(latest.weight) - parseFloat(first.weight)).toFixed(1);
+        const months    = weighted.length - 1;
+        const adg       = (parseFloat(totalGain) / (months * 30)).toFixed(0);
+        document.getElementById('weight-adg').textContent       = '📈 ~' + adg + ' g/day avg gain';
+        document.getElementById('weight-total-gain').textContent = '🏁 Total: +' + totalGain + ' kg over ' + months + ' month' + (months > 1 ? 's' : '');
+      } else {
+        document.getElementById('weight-adg').textContent      = '';
+        document.getElementById('weight-total-gain').textContent = '';
+      }
+    }
+
+    // ── Comparison dropdowns ──────────────────────────────
+    const withPhotos = entries.filter(e => e.imageUrl);
+    if (withPhotos.length >= 2) {
+      document.getElementById('compare-section').style.display = '';
+      const selA = document.getElementById('compare-a');
+      const selB = document.getElementById('compare-b');
+      const opts = withPhotos.map((e,i) =>
+        '<option value="'+i+'">'+e.month+(e.weight?' · '+e.weight+'kg':'')+'</option>'
+      ).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.selectedIndex = 0;
+      selB.selectedIndex = withPhotos.length - 1;
+      // Store photos list for comparison
+      window._comparePhotos = withPhotos;
+      updateComparison();
+    } else {
+      document.getElementById('compare-section').style.display = 'none';
+    }
+
+    // ── Timeline cards ────────────────────────────────────
+    container.innerHTML = '<div style="font-size:13px;font-weight:700;color:var(--muted);'
+      +'text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">📋 Monthly Log</div>'
+      +'<div class="timeline">'
+      +entries.map(function(e,i){
+        const abbr = e.month?e.month.slice(0,3).toUpperCase():'?';
+        const img  = e.imageUrl
+          ? '<div class="tl-img-wrap" onclick="openLightbox(\''+e.imageUrl.replace(/'/g,"\\'")+'\',' +
+            '\''+((e.month||'').replace(/'/g,"\\'"))+'\')">'
+            +'<img src="'+e.imageUrl+'" class="tl-img" alt="'+e.month+'" loading="lazy" '
+            +'onerror="this.parentElement.innerHTML=\'<div class=tl-placeholder><span style=font-size:28px>🐷</span><span>Photo unavailable</span></div>\'">'
+            +'<div class="tl-img-month-label">'+(e.month||'')+'</div>'
+            +'<div class="tl-img-tap-hint">🔍 Tap to expand</div>'
+            +'</div>'
+          : '<div class="tl-placeholder"><span style="font-size:28px">🐷</span><span>No photo yet</span></div>';
+
+        // Weight change badge
+        const prev = entries.slice(0,i).reverse().find(x=>parseFloat(x.weight)>0);
+        const currW = parseFloat(e.weight)||0;
+        const prevW = prev ? parseFloat(prev.weight)||0 : 0;
+        const diff  = currW && prevW ? (currW - prevW) : 0;
+        const diffBadge = diff !== 0
+          ? '<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px;'
+            +(diff>0?'background:rgba(107,143,78,0.15);color:var(--green)':'background:rgba(192,57,43,0.12);color:var(--red)')
+            +'">'+(diff>0?'▲+':'▼')+diff.toFixed(1)+' kg</span>'
+          : '';
+
+        return '<div class="timeline-item">'
+          +'<div class="tl-month"><div class="tl-circle">'+abbr+'</div>'
+          +'<div class="tl-date">'+(e.date||'')+'</div></div>'
+          +'<div class="tl-card">'+img
+          +'<div class="tl-body">'
+          +'<div class="tl-month-title">'+(e.month||'Month '+(i+1))+'</div>'
+          +'<div class="tl-notes">'+(e.notes||'No notes.')+'</div>'
+          +'<div class="tl-meta">'
+          +(e.weight?'<div class="tl-meta-item">⚖️ <strong>'+e.weight+' kg</strong>'+diffBadge+'</div>':'')
+          +'<div class="tl-meta-item">📅 '+(e.date||'—')+'</div>'
+          +'</div></div></div></div>';
+      }).join('')+'</div>';
+
+    // Init slider drag
+    initSlider();
+  }
+
+  // ── Weight Chart (canvas) ──────────────────────────────────
+  function drawWeightChart(entries) {
+    const canvas = document.getElementById('weight-chart');
+    const dpr    = window.devicePixelRatio || 1;
+    const W      = canvas.offsetWidth  || canvas.parentElement.clientWidth || 300;
+    const H      = 160;
+    canvas.width  = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const weights = entries.map(e => parseFloat(e.weight));
+    const labels  = entries.map(e => e.month ? e.month.slice(0,3) : '?');
+    const minW    = Math.max(0, Math.min(...weights) - 5);
+    const maxW    = Math.max(...weights) + 5;
+    const pad     = { top:20, right:16, bottom:36, left:38 };
+    const cW      = W - pad.left - pad.right;
+    const cH      = H - pad.top  - pad.bottom;
+
+    const xOf = i => pad.left + (entries.length===1 ? cW/2 : (i/(entries.length-1))*cW);
+    const yOf = v => pad.top + cH - ((v-minW)/(maxW-minW))*cH;
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(224,221,184,0.6)';
+    ctx.lineWidth   = 1;
+    for (let g=0;g<=4;g++) {
+      const y = pad.top + (g/4)*cH;
+      ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(W-pad.right,y); ctx.stroke();
+      const val = maxW - (g/4)*(maxW-minW);
+      ctx.fillStyle='rgba(138,134,90,0.7)'; ctx.font='10px Nunito,sans-serif';
+      ctx.textAlign='right'; ctx.fillText(val.toFixed(0)+'kg', pad.left-5, y+4);
+    }
+
+    // Fill gradient under line
+    const grad = ctx.createLinearGradient(0,pad.top,0,H-pad.bottom);
+    grad.addColorStop(0,'rgba(201,195,122,0.35)');
+    grad.addColorStop(1,'rgba(201,195,122,0.02)');
+    ctx.beginPath();
+    entries.forEach((e,i)=>{ i===0?ctx.moveTo(xOf(i),yOf(weights[i])):ctx.lineTo(xOf(i),yOf(weights[i])); });
+    ctx.lineTo(xOf(entries.length-1),H-pad.bottom);
+    ctx.lineTo(xOf(0),H-pad.bottom);
+    ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    ctx.strokeStyle='#c9c37a'; ctx.lineWidth=2.5; ctx.lineJoin='round';
+    entries.forEach((e,i)=>{ i===0?ctx.moveTo(xOf(i),yOf(weights[i])):ctx.lineTo(xOf(i),yOf(weights[i])); });
+    ctx.stroke();
+
+    // Dots + labels
+    entries.forEach((e,i)=>{
+      const x=xOf(i), y=yOf(weights[i]);
+      ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+      ctx.fillStyle='#8a7e2a'; ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+      // weight value above dot
+      ctx.fillStyle='#2c2a1a'; ctx.font='bold 10px Nunito,sans-serif';
+      ctx.textAlign='center'; ctx.fillText(weights[i]+'kg',x,y-9);
+      // month label below axis
+      ctx.fillStyle='rgba(138,134,90,0.8)'; ctx.font='10px Nunito,sans-serif';
+      ctx.fillText(labels[i],x,H-pad.bottom+14);
+    });
+  }
+
+  // ── Photo Comparison Slider ────────────────────────────────
+  function updateComparison() {
+    const photos = window._comparePhotos;
+    if (!photos) return;
+    const idxA = parseInt(document.getElementById('compare-a').value);
+    const idxB = parseInt(document.getElementById('compare-b').value);
+    const entA = photos[idxA];
+    const entB = photos[idxB];
+
+    if (!entA || !entB || !entA.imageUrl || !entB.imageUrl) {
+      document.getElementById('compare-slider-wrap').style.display = 'none';
+      document.getElementById('compare-no-photos').style.display   = '';
+      return;
+    }
+
+    document.getElementById('compare-slider-wrap').style.display = '';
+    document.getElementById('compare-no-photos').style.display   = 'none';
+
+    // Set images
+    document.getElementById('compare-img-a').src = entA.imageUrl;
+    document.getElementById('compare-img-b').src = entB.imageUrl;
+
+    // Labels
+    document.getElementById('compare-label-a').textContent = '◀ ' + (entA.month || 'Before');
+    document.getElementById('compare-label-b').textContent = (entB.month || 'After') + ' ▶';
+
+    // Weight diff bar
+    const wA = parseFloat(entA.weight) || 0;
+    const wB = parseFloat(entB.weight) || 0;
+    if (wA && wB) {
+      const d = (wB - wA).toFixed(1);
+      const pos = parseFloat(d) >= 0;
+      document.getElementById('cw-before').textContent  = (entA.month||'Before') + ' · ' + wA + ' kg';
+      document.getElementById('cw-after').textContent   = (entB.month||'After')  + ' · ' + wB + ' kg';
+      document.getElementById('cw-gain').innerHTML =
+        '<span style="color:' + (pos ? 'var(--green)' : 'var(--red)') + '">'
+        + (pos ? '▲ +' : '▼ ') + d + ' kg</span>';
+      document.getElementById('compare-weight-bar').style.display = '';
+    } else {
+      document.getElementById('compare-weight-bar').style.display = 'none';
+    }
+
+    // Reset to 50% and play swipe hint after images load
+    setDivider(50);
+    const handle = document.getElementById('compare-handle');
+    handle.classList.remove('hint');
+    setTimeout(function() { handle.classList.add('hint'); }, 600);
+  }
+
+  function setDivider(pct) {
+    pct = Math.max(3, Math.min(97, pct));
+    const container = document.getElementById('compare-slider-container');
+    const fullW     = container ? container.offsetWidth : 300;
+
+    // Move the divider line
+    document.getElementById('compare-divider').style.left = pct + '%';
+
+    // The B wrap clips from the right — its width = (100-pct)%
+    // The B image inside must be full container width, offset so the right portion shows
+    const wrap = document.getElementById('compare-img-b-wrap');
+    wrap.style.width = (100 - pct) + '%';
+
+    // The image inside the wrap must be as wide as the full container
+    // and offset left so the right portion is visible
+    const imgB = document.getElementById('compare-img-b');
+    imgB.style.width    = fullW + 'px';
+    imgB.style.position = 'absolute';
+    imgB.style.top      = '0';
+    imgB.style.right    = '0';
+  }
+
+  function initSlider() {
+    const el = document.getElementById('compare-slider-container');
+    if (!el || el._sliderInit) return;
+    el._sliderInit = true;
+    let dragging = false;
+
+    function getPos(e) {
+      const rect    = el.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      return Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    }
+
+    el.addEventListener('mousedown',  function(e) { dragging = true; setDivider(getPos(e)); e.preventDefault(); });
+    el.addEventListener('touchstart', function(e) { dragging = true; setDivider(getPos(e)); }, { passive: true });
+    window.addEventListener('mousemove',  function(e) { if (dragging) setDivider(getPos(e)); });
+    window.addEventListener('touchmove',  function(e) { if (dragging) setDivider(getPos(e)); }, { passive: true });
+    window.addEventListener('mouseup',  function() { dragging = false; });
+    window.addEventListener('touchend', function() { dragging = false; });
+
+    // Also update image widths on resize
+    window.addEventListener('resize', function() { setDivider(50); });
+  }
+
+  function openLightbox(url, month) {
+    document.getElementById('lightbox-img').src = url;
+    document.getElementById('lightbox-month').textContent = month || '';
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.getElementById('lightbox-img').src = '';
+    document.body.style.overflow = '';
+  }
+
+  // Close lightbox on back button (mobile)
+  window.addEventListener('popstate', closeLightbox);
+
+  function previewImage(input) {
+    if (!input.files||!input.files[0]) return;
+    const file = input.files[0];
+    if (file.size > 8*1024*1024) { showToast('Image too large — max 8MB', true); return; }
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      uploadedImageBase64 = ev.target.result;
+      const prev = document.getElementById('upload-preview');
+      prev.src=ev.target.result; prev.style.display='block';
+      document.getElementById('upload-icon').textContent='✅';
+      document.getElementById('upload-text').textContent=file.name+' ('+(file.size/1024).toFixed(0)+' KB)';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveProgress() {
+    if (!isAdmin) { showToast('Only Christian can add updates.', true); return; }
+    const month  = document.getElementById('prog-month').value;
+    const weight = document.getElementById('prog-weight').value.trim();
+    const notes  = document.getElementById('prog-notes').value.trim();
+    const btn    = document.getElementById('save-prog-btn');
+    const status = document.getElementById('prog-status');
+    if (!notes&&!weight) { showToast('Please add notes or weight.', true); return; }
+
+    btn.disabled=true; btn.textContent='⏳ Saving...'; status.textContent='';
+
+    function doSave(imageUrl) {
+      status.textContent='Saving entry...';
+      google.script.run
+        .withSuccessHandler(function(){
+          showToast('✅ Saved: '+currentOwner+' — '+month+'!');
+          btn.disabled=false; btn.textContent='📅 Save Update'; status.textContent='';
+          document.getElementById('prog-weight').value='';
+          document.getElementById('prog-notes').value='';
+          uploadedImageBase64=null;
+          document.getElementById('upload-preview').style.display='none';
+          document.getElementById('upload-icon').textContent='📸';
+          document.getElementById('upload-text').textContent='Tap to take or upload a photo';
+          document.getElementById('prog-img').value='';
+          loadProgress();
+        })
+        .withFailureHandler(function(e){
+          showToast('Error: '+e.message,true);
+          btn.disabled=false; btn.textContent='📅 Save Update'; status.textContent='';
+        })
+        .addProgressEntry(AUTH_TOKEN,currentOwner,month,notes,imageUrl||'',weight);
+    }
+
+    if (uploadedImageBase64) {
+      status.textContent='Uploading photo...';
+      const ext = uploadedImageBase64.startsWith('data:image/png')?'png'
+                : uploadedImageBase64.startsWith('data:image/gif')?'gif':'jpg';
+      google.script.run
+        .withSuccessHandler(function(url){ doSave(url); })
+        .withFailureHandler(function(e){ showToast('Photo upload failed — saving without photo.',true); doSave(''); })
+        .uploadProgressImage(AUTH_TOKEN, uploadedImageBase64, currentOwner+'_'+month+'_'+Date.now()+'.'+ext, currentOwner);
+    } else {
+      doSave('');
+    }
+  }
+
+  // ── Refresh ────────────────────────────────────────────────
+  function refreshAll() {
+    cache[currentOwner]={};
+    setSkeletons();
+    loadOwnerData(currentOwner, function(){
+      renderAll();
+      if (currentPage==='progress') loadProgress();
+      showToast('Refreshed!');
+    });
+  }
+
+  // ── Toast ──────────────────────────────────────────────────
+  function showToast(msg, isError) {
+    const t = document.getElementById('toast');
+    t.textContent=msg;
+    t.className='toast show'+(isError?' error':'');
+    clearTimeout(window._tt);
+    window._tt=setTimeout(function(){ t.className='toast'; }, 3500);
+  }
+</script>
+</body>
+</html>
